@@ -1,40 +1,42 @@
-import { supabase } from '../config/db.js';
+import { supabase, supabaseAdmin } from '../config/db.js';
 
 export const protect = async (req, res, next) => {
   try {
-    let token = req.headers.authorization;
+    const authHeader = req.headers.authorization;
 
-    if (!token || !token.startsWith('Bearer')) {
+    if (!authHeader || !authHeader.startsWith('Bearer')) {
       return res.status(401).json({ message: 'Not authorized, no token found' });
     }
 
-    token = token.split(' ')[1];
+    const token = authHeader.split(' ')[1];
 
-    // Verify the JWT with Supabase
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
 
-    if (error || !user) {
+    if (authError || !user) {
       return res.status(401).json({ message: 'Token failed or user not found' });
     }
 
-    // Fetch user profile
-    const { data: profile, error: profileError } = await supabase
+    let { data: profile } = await supabaseAdmin
       .from('profiles')
       .select('*')
       .eq('id', user.id)
-      .single();
+      .maybeSingle();
 
-    if (profileError || !profile) {
-      return res.status(404).json({ message: 'User profile not found' });
+    if (!profile) {
+      const name = user.user_metadata?.name || user.email?.split('@')[0] || 'User';
+      const { data: newProfile } = await supabaseAdmin
+        .from('profiles')
+        .insert([{ id: user.id, name, email: user.email }])
+        .select()
+        .maybeSingle();
+      profile = newProfile;
     }
 
-    req.user = profile;
+    req.user = profile || { id: user.id, name: user.email?.split('@')[0] || 'User', email: user.email };
     req.user.token = token;
     next();
   } catch (error) {
-    res.status(401).json({
-      message: 'Authentication failed',
-      error: error.message,
-    });
+    console.error('Auth middleware error:', error.message);
+    res.status(401).json({ message: 'Authentication failed' });
   }
 };

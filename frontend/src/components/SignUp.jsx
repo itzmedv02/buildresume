@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import { authStyles as styles } from "../assets/dummystyle";
-import { UserContext } from "../context/userContext";
+import { UserContext } from "../context/UserContext";
 import { useNavigate } from "react-router-dom";
 import { validateEmail } from "../utils/helper";
 import axiosInstance from "../utils/axiosInstance";
@@ -54,9 +54,14 @@ const SignUp = ({ setCurrentPage }) => {
         navigate("/dashboard");
       }
     } catch (error) {
-      setError(
-        error.response?.data?.message || "Something went wrong. Please try again."
-      );
+      console.error("Signup error:", error?.response?.data || error.message);
+      const msg =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        error?.message ||
+        "Something went wrong. Please try again.";
+      setError(msg);
+      setTimeout(() => setError(null), 5000);
     }
   };
 

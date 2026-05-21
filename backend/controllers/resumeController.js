@@ -1,4 +1,4 @@
-import { supabase } from '../config/db.js';
+import { supabaseAdmin } from '../config/db.js';
 import { mapResumeToFrontend, mapResumeToDb } from '../utils/mapper.js';
 
 // CREATE RESUME
@@ -6,7 +6,7 @@ export const createResume = async (req, res) => {
   try {
     const { title } = req.body;
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('resumes')
       .insert([
         {
@@ -28,7 +28,7 @@ export const createResume = async (req, res) => {
 // GET ALL USER RESUMES
 export const getUserResumes = async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('resumes')
       .select('*')
       .eq('user_id', req.user.id)
@@ -46,7 +46,7 @@ export const getUserResumes = async (req, res) => {
 // GET RESUME BY ID
 export const getResumeById = async (req, res) => {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('resumes')
       .select('*')
       .eq('id', req.params.id)
@@ -71,7 +71,7 @@ export const updateResume = async (req, res) => {
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('resumes')
       .update(updateData)
       .eq('id', req.params.id)
@@ -80,10 +80,7 @@ export const updateResume = async (req, res) => {
       .single();
 
     if (error) {
-      if (error.code === 'PGRST116') {
-        return res.status(404).json({ message: 'Resume not found or not authorized' });
-      }
-      throw error;
+      return res.status(404).json({ message: 'Resume not found or not authorized' });
     }
 
     res.json(mapResumeToFrontend(data));
@@ -96,7 +93,7 @@ export const updateResume = async (req, res) => {
 export const deleteResume = async (req, res) => {
   try {
     // Check ownership and get thumbnail info
-    const { data: resume, error: fetchError } = await supabase
+    const { data: resume, error: fetchError } = await supabaseAdmin
       .from('resumes')
       .select('thumbnail_link, profile_info')
       .eq('id', req.params.id)
@@ -111,7 +108,7 @@ export const deleteResume = async (req, res) => {
     if (resume.thumbnail_link) {
       const thumbnailPath = resume.thumbnail_link.split('/').pop();
       if (thumbnailPath) {
-        await supabase.storage.from('resume-images').remove([`thumbnails/${thumbnailPath}`]);
+        await supabaseAdmin.storage.from('resume-images').remove([`thumbnails/${thumbnailPath}`]);
       }
     }
 
@@ -119,11 +116,11 @@ export const deleteResume = async (req, res) => {
     if (resume.profile_info?.profilePreviewUrl) {
       const profilePath = resume.profile_info.profilePreviewUrl.split('/').pop();
       if (profilePath) {
-        await supabase.storage.from('resume-images').remove([`profiles/${profilePath}`]);
+        await supabaseAdmin.storage.from('resume-images').remove([`profiles/${profilePath}`]);
       }
     }
 
-    const { error: deleteError } = await supabase
+    const { error: deleteError } = await supabaseAdmin
       .from('resumes')
       .delete()
       .eq('id', req.params.id)

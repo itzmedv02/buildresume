@@ -18,7 +18,5 @@ export const API_PATH = {
     DELETE: (id) => `/api/resume/${id}`,
     UPLOAD_IMAGES: (id) => `/api/resume/${id}/upload-images`,
   },
-  image: {
-    UPLOAD_IMAGE: '/api/auth/upload-image',
-  },
+
 };

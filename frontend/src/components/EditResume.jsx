@@ -22,8 +22,6 @@ import toast from "react-hot-toast";
 import axiosInstance from "../utils/axiosInstance";
 import { API_PATH } from "../utils/apiPaths";
 import { fixTailwindColors } from "../utils/color";
-import html2pdf from "html2pdf.js";
-import { jsPDF } from "jspdf";
 import StepProgress from "./StepProgress";
 import {
   AdditionalInfoForm,
@@ -41,6 +39,7 @@ import Modal from "./Modal";
 import { Check } from "react-feather";
 import html2canvas from "html2canvas";
 import { dataURLtoFile } from "../utils/helper";
+import { exportPDF } from "../utils/exportPDF";
 
 
 
@@ -668,7 +667,6 @@ const EditResume = () => {
     }
   };
 
-  //Download function  help to  download
   const downloadPDF = async () => {
     const element = resumeDownloadRef.current;
     if (!element) {
@@ -678,44 +676,10 @@ const EditResume = () => {
 
     setIsDownloading(true);
     setDownloadSuccess(false);
-    const toastId = toast.loading("Generating PDFâ€¦");
+    const toastId = toast.loading("Generating PDF…");
 
-    const override = document.createElement("style");
-    override.id = "__pdf_color_override__";
-    override.textContent = `
-      * {
-        color: #000 !important;
-        background-color: #fff !important;
-        border-color: #000 !important;
-      }
-    `;
-    document.head.appendChild(override);
-
-    //type of how it will look
     try {
-      await html2pdf()
-        .set({
-          margin: 0,
-          filename: `${resumeData.title.replace(/[^a-z0-9]/gi, "_")}.pdf`,
-          image: { type: "png", quality: 1.0 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: "#FFFFFF",
-            logging: false,
-            windowWidth: element.scrollWidth,
-          },
-          jsPDF: {
-            unit: "mm",
-            format: "a4",
-            orientation: "portrait",
-          },
-          pagebreak: {
-            mode: ["avoid-all", "css", "legacy"],
-          },
-        })
-        .from(element)
-        .save(); // we save the  resume  it...
+      await exportPDF(element, { fileName: resumeData.title });
 
       toast.success("PDF downloaded successfully!", { id: toastId });
       setDownloadSuccess(true);
@@ -724,7 +688,6 @@ const EditResume = () => {
       console.error("PDF error:", err);
       toast.error(`Failed to generate PDF: ${err.message}`, { id: toastId });
     } finally {
-      document.getElementById("__pdf_color_override__")?.remove();
       setIsDownloading(false);
     }
   };
@@ -881,6 +844,7 @@ const EditResume = () => {
           <ThemeSelector
             selectedTheme={resumeData?.template.theme}
             setSelectedTheme={updateTheme}
+            resumeData={resumeData}
             onClose={() => setOpenThemeSelector(false)}
           />
         </div>
@@ -919,7 +883,7 @@ const EditResume = () => {
 
           <div className={containerStyles.pdfPreview}>
             <div ref={resumeDownloadRef} className="a4-wrapper">
-              <div className="w-full h-full">
+              <div className="w-full" style={{ maxWidth: "210mm", margin: "0 auto" }}>
                 <RenderResume
                   key={`pdf-${resumeData?.template?.theme}`}
                   templateId={resumeData?.template?.theme || ""

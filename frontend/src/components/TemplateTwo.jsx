@@ -4,6 +4,7 @@ import { LuExternalLink, LuGithub } from "react-icons/lu";
 import { formatYearMonth } from "../utils/helper";
 
 const sectionTitleClass = "text-sm font-bold uppercase tracking-wide mb-2 pb-1 border-b border-gray-300";
+const A4_WIDTH_PX = 794;
 
 const TemplateTwo = ({ resumeData = {}, containerWidth = 0 }) => {
   const {
@@ -19,27 +20,26 @@ const TemplateTwo = ({ resumeData = {}, containerWidth = 0 }) => {
   } = resumeData;
 
   const resumeRef = useRef(null);
-  const [baseWidth, setBaseWidth] = useState(800);
+  const [baseWidth, setBaseWidth] = useState(A4_WIDTH_PX);
   const [scale, setScale] = useState(1);
 
   useEffect(() => {
-    if (resumeRef.current && containerWidth > 0) {
-      const actualWidth = resumeRef.current.offsetWidth;
-      setBaseWidth(actualWidth);
-      setScale(containerWidth / actualWidth);
+    if (containerWidth > 0) {
+      setBaseWidth(A4_WIDTH_PX);
+      setScale(containerWidth / A4_WIDTH_PX);
     }
   }, [containerWidth]);
 
   return (
     <div
       ref={resumeRef}
-      className="resume-section p-6 bg-white font-sans text-black mx-auto"
+      className="resume-template resume-section p-6 bg-white font-sans text-black mx-auto"
       style={{
-        width: "8.5in",
-        height: "11in",
+        width: containerWidth > 0 ? `${baseWidth}px` : "210mm",
+        minHeight: "297mm",
         transform: containerWidth > 0 ? `scale(${scale})` : "scale(1)",
         transformOrigin: "top left",
-        overflow: "hidden",
+        overflow: "visible",
       }}
     >
       {/* Header Section */}

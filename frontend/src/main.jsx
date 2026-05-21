@@ -1,6 +1,7 @@
 
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './components/A4.css'
 import App from './App.jsx'
 import {BrowserRouter} from 'react-router-dom'
 

@@ -1,4 +1,4 @@
-import { supabase } from '../config/db.js';
+import { supabase, supabaseAdmin } from '../config/db.js';
 
 // REGISTER USER
 export const registerUser = async (req, res) => {
@@ -12,7 +12,6 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 8 characters' });
     }
 
-    // Create user with Supabase Auth
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
@@ -22,6 +21,7 @@ export const registerUser = async (req, res) => {
     });
 
     if (authError) {
+      console.error('Auth signup error:', authError);
       if (authError.message.includes('already registered')) {
         return res.status(400).json({ message: 'User already exists' });
       }
@@ -29,29 +29,60 @@ export const registerUser = async (req, res) => {
     }
 
     if (!authData.user) {
-      return res.status(500).json({ message: 'Failed to create user' });
+      return res.status(500).json({ message: 'Failed to create user. Email confirmation may be required.' });
     }
 
-    // The trigger will create the profile automatically, but we update with name
-    const { error: profileError } = await supabase
+    const userId = authData.user.id;
+
+    // Auto-confirm the user using admin API
+    const { error: confirmError } = await supabaseAdmin.auth.admin.updateUserById(
+      userId,
+      { email_confirm: true }
+    );
+
+    if (confirmError) {
+      console.error('Auto-confirm error (non-fatal):', confirmError.message);
+    }
+
+    // Upsert profile using admin client (bypasses RLS + triggers)
+    const { error: profileError } = await supabaseAdmin
       .from('profiles')
-      .update({ name })
-      .eq('id', authData.user.id);
+      .upsert({ id: userId, name, email }, { onConflict: 'id' });
 
     if (profileError) {
-      console.error('Profile update error:', profileError);
+      console.error('Profile upsert error:', profileError.message);
+    }
+
+    // Short wait for trigger consistency
+    await new Promise(r => setTimeout(r, 300));
+
+    // Sign in to get session token
+    const { data: sessionData, error: sessionError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (sessionError) {
+      console.error('Sign-in after register error:', sessionError.message);
+      return res.status(200).json({
+        _id: userId,
+        name,
+        email,
+        message: 'Account created. Please log in.',
+        needsLogin: true,
+      });
     }
 
     res.status(201).json({
-      _id: authData.user.id,
+      _id: userId,
       name,
       email,
-      token: authData.session?.access_token || '',
+      token: sessionData.session.access_token,
     });
   } catch (error) {
+    console.error('Register catch block:', error);
     res.status(500).json({
-      message: 'Server error during registration',
-      error: error.message,
+      message: error.message || 'Server error during registration',
     });
   }
 };
@@ -74,12 +105,21 @@ export const loginUser = async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    // Fetch profile
-    const { data: profile } = await supabase
+    let { data: profile } = await supabaseAdmin
       .from('profiles')
       .select('*')
       .eq('id', authData.user.id)
-      .single();
+      .maybeSingle();
+
+    if (!profile) {
+      const name = authData.user.user_metadata?.name || email.split('@')[0];
+      const { data: newProfile } = await supabaseAdmin
+        .from('profiles')
+        .insert([{ id: authData.user.id, name, email }])
+        .select()
+        .maybeSingle();
+      profile = newProfile;
+    }
 
     res.status(200).json({
       _id: authData.user.id,
@@ -88,9 +128,9 @@ export const loginUser = async (req, res) => {
       token: authData.session.access_token,
     });
   } catch (error) {
+    console.error('Login error:', error);
     res.status(500).json({
       message: 'Server error during login',
-      error: error.message,
     });
   }
 };
@@ -98,21 +138,8 @@ export const loginUser = async (req, res) => {
 // GET USER PROFILE
 export const getUserProfile = async (req, res) => {
   try {
-    const { data: profile, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', req.user.id)
-      .single();
-
-    if (error || !profile) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    res.json({ user: profile });
+    res.json({ user: req.user });
   } catch (error) {
-    res.status(500).json({
-      message: 'Server error fetching profile',
-      error: error.message,
-    });
+    res.status(500).json({ message: 'Server error fetching profile' });
   }
 };

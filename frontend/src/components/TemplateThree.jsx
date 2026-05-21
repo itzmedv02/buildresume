@@ -2,6 +2,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { formatYearMonth } from "../utils/helper";
 
+const A4_WIDTH_PX = 794;
+
 const TemplateThree = ({ resumeData = {}, containerWidth }) => {
   const {
     profileInfo = {},
@@ -15,16 +17,13 @@ const TemplateThree = ({ resumeData = {}, containerWidth }) => {
   } = resumeData;
 
   const resumeRef = useRef(null);
-  const [baseWidth, setBaseWidth] = useState(1100);
+  const [baseWidth, setBaseWidth] = useState(A4_WIDTH_PX);
   const [scale, setScale] = useState(1);
 
   useEffect(() => {
-    if (resumeRef.current) {
-      const actualBaseWidth = resumeRef.current.offsetWidth;
-      setBaseWidth(actualBaseWidth);
-      if (containerWidth > 0) {
-        setScale(containerWidth / actualBaseWidth);
-      }
+    if (containerWidth > 0) {
+      setBaseWidth(A4_WIDTH_PX);
+      setScale(containerWidth / A4_WIDTH_PX);
     }
   }, [containerWidth]);
 
@@ -51,12 +50,12 @@ const TemplateThree = ({ resumeData = {}, containerWidth }) => {
   return (
     <div
       ref={resumeRef}
-      className="bg-white font-sans a4-wrapper text-black max-w-screen-lg mx-auto"
+      className="resume-template bg-white font-sans text-black mx-auto"
       style={{
         transform: containerWidth > 0 ? `scale(${scale})` : "none",
         transformOrigin: "top left",
-        width: containerWidth > 0 ? `${baseWidth}px` : "auto",
-        height: "auto",
+        width: containerWidth > 0 ? `${baseWidth}px` : "100%",
+        minHeight: "297mm",
       }}
     >
       {/* Header Section */}

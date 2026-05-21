@@ -1,8 +1,8 @@
 import React, { useContext, useState } from "react";
-import { ArrowRight, Download, LayoutTemplate, Menu, Zap } from "lucide-react";
+import { ArrowRight, Download, LayoutTemplate, Menu, X, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { landingPageStyles } from "../assets/dummystyle.js";
-import { UserContext } from "../context/userContext.jsx";
+import { UserContext } from "../context/UserContext.jsx";
 import { ProfileInfoCard } from "../components/Cards.jsx";
 import Modal from "../components/Modal.jsx";
 import Login from "../components/Login.jsx";
@@ -20,6 +20,14 @@ const LandingPage = () => {
       setOpenAuthModel(true);
     } else {
       navigate("/dashboard");
+    }
+  };
+
+  const handleViewTemplates = () => {
+    if (!user) {
+      setOpenAuthModel(true);
+    } else {
+      navigate("/dashboard", { state: { openCreateModal: true } });
     }
   };
 
@@ -139,7 +147,7 @@ const LandingPage = () => {
 
                 <button
                   className={landingPageStyles.secondaryButton}
-                  onClick={handleCTA}
+                  onClick={handleViewTemplates}
                 >
                   View Templates
                 </button>

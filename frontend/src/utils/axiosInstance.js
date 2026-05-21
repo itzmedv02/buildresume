@@ -1,7 +1,6 @@
 import axios from "axios";
 import { BASE_URL } from "./apiPaths";
 
-// Create instance
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   timeout: 10000,
@@ -11,7 +10,6 @@ const axiosInstance = axios.create({
   },
 });
 
-// Request Interceptor
 axiosInstance.interceptors.request.use(
   (config) => {
     const accessToken = localStorage.getItem("token");
@@ -23,22 +21,27 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
+    const requestUrl = error.config?.url || "";
+    const isAuthRequest =
+      requestUrl.includes("/api/auth/login") ||
+      requestUrl.includes("/api/auth/register");
+
     if (error.response) {
-      if (error.response.status === 401) {
-        localStorage.removeItem("token"); // ✅ clear expired token
-        window.location.href = "/"; // redirect to login
+      if (error.response.status === 401 && !isAuthRequest) {
+        localStorage.removeItem("token");
+        window.location.href = "/";
       } else if (error.response.status === 500) {
-        console.error("🚨 Server Error:", error.response.data);
+        console.error("Server Error:", error.response.data);
       }
     } else if (error.code === "ECONNABORTED") {
-      console.error("⚠️ Request timeout");
+      console.error("Request timeout");
     } else {
-      console.error("⚠️ Network/Unknown Error:", error.message);
+      console.error("Network/Unknown Error:", error.message);
     }
+
     return Promise.reject(error);
   }
 );

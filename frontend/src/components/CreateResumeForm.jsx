@@ -3,10 +3,12 @@ import Input from './Inputs'
 import { useNavigate } from 'react-router-dom'
 import axiosInstance from '../utils/axiosInstance.js'
 import { API_PATH } from '../utils/apiPaths'
+import { Loader2 } from 'lucide-react'
 
 const CreateResumeForm = ({ onSuccess }) => {   // ✅ accept onSuccess
   const [title, setTitle] = useState("")
   const [error, setError] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
 
   const handleCreateResume = async (e) => {
@@ -17,6 +19,7 @@ const CreateResumeForm = ({ onSuccess }) => {   // ✅ accept onSuccess
       return
     }
     setError('')
+    setIsSubmitting(true)
 
     try {
       const response = await axiosInstance.post(API_PATH.RESUME.CREATE, { title })
@@ -33,11 +36,13 @@ const CreateResumeForm = ({ onSuccess }) => {   // ✅ accept onSuccess
       } else {
         setError('Something went wrong. Please try again.')
       }
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
   return (
-    <div className='w-full max-w-md p-8 bg-white rounded-2xl border border-gray-100 shadow-lg'>
+    <div className='w-full max-w-md p-8 bg-white rounded-2xl border border-gray-100 shadow-lg shadow-violet-100/40 animate-soft-pop'>
       <h3 className='text-2xl font-bold text-gray-900 mb-2'>Create New Resume</h3>
       <p className='text-gray-600 mb-8'>
         Give your resume a title to get started. You can customize everything later.
@@ -48,7 +53,7 @@ const CreateResumeForm = ({ onSuccess }) => {   // ✅ accept onSuccess
           value={title}
           onChange={({ target }) => setTitle(target.value)}
           label='Resume Title'
-          placeholder='e.g., Saurav Patel - Software Engineer'
+          placeholder='e.g., Devansh Verma - Software Engineer'
           type='text'
         />
 
@@ -56,9 +61,11 @@ const CreateResumeForm = ({ onSuccess }) => {   // ✅ accept onSuccess
 
         <button
           type='submit'
-          className='w-full py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-black rounded-2xl hover:scale-105 hover:shadow-xl hover:shadow-rose-200 transition-all'
+          disabled={isSubmitting}
+          className='button-press shine-surface w-full py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-black rounded-2xl hover:shadow-xl hover:shadow-rose-200 flex items-center justify-center gap-2'
         >
-          Create Resume
+          {isSubmitting && <Loader2 size={18} className='animate-spin' />}
+          {isSubmitting ? 'Creating...' : 'Create Resume'}
         </button>
       </form>
     </div>

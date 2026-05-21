@@ -36,11 +36,60 @@ CREATE TABLE IF NOT EXISTS resumes (
 CREATE INDEX IF NOT EXISTS idx_resumes_user_id ON resumes(user_id);
 CREATE INDEX IF NOT EXISTS idx_resumes_updated_at ON resumes(updated_at DESC);
 
--- 4. ROW LEVEL SECURITY
+-- ============================================================
+-- AUTO-CONFIRM NEW USERS (bypass email verification)
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.auto_confirm_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE auth.users SET email_confirmed_at = NOW() WHERE id = NEW.id;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created_confirm ON auth.users;
+CREATE TRIGGER on_auth_user_created_confirm
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.auto_confirm_user();
+
+-- ============================================================
+-- AUTO-CREATE PROFILE ON SIGNUP
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, name, email)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'name', split_part(NEW.email, '@', 1)),
+    NEW.email
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
+
+-- ============================================================
+-- ROW LEVEL SECURITY
+-- ============================================================
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE resumes ENABLE ROW LEVEL SECURITY;
 
--- Profiles: users can only see/update their own profile
+-- Drop existing policies to avoid conflicts
+DROP POLICY IF EXISTS "Users can view own profile" ON profiles;
+DROP POLICY IF EXISTS "Users can update own profile" ON profiles;
+DROP POLICY IF EXISTS "Users can view own resumes" ON resumes;
+DROP POLICY IF EXISTS "Users can create own resumes" ON resumes;
+DROP POLICY IF EXISTS "Users can update own resumes" ON resumes;
+DROP POLICY IF EXISTS "Users can delete own resumes" ON resumes;
+
+-- Profiles RLS
 CREATE POLICY "Users can view own profile"
   ON profiles FOR SELECT
   USING (auth.uid() = id);
@@ -49,7 +98,7 @@ CREATE POLICY "Users can update own profile"
   ON profiles FOR UPDATE
   USING (auth.uid() = id);
 
--- Resumes: users can only CRUD their own resumes
+-- Resumes RLS
 CREATE POLICY "Users can view own resumes"
   ON resumes FOR SELECT
   USING (auth.uid() = user_id);
@@ -66,27 +115,21 @@ CREATE POLICY "Users can delete own resumes"
   ON resumes FOR DELETE
   USING (auth.uid() = user_id);
 
--- 5. AUTO-CREATE PROFILE ON SIGNUP (trigger)
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
-BEGIN
-  INSERT INTO public.profiles (id, name, email)
-  VALUES (
-    NEW.id,
-    COALESCE(NEW.raw_user_meta_data->>'name', split_part(NEW.email, '@', 1)),
-    NEW.email
-  );
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+-- ============================================================
+-- STORAGE: Create bucket "resume-images" (public)
+-- Run this in Supabase Storage section:
+-- 1. Create a new bucket named "resume-images"
+-- 2. Make it public
+-- 3. Add this policy:
+--    Policy name: "Public Access"
+--    Policy definition: true (for SELECT)
+--    OR run the SQL below:
+-- ============================================================
 
--- Drop trigger if exists, then create
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW
-  EXECUTE FUNCTION public.handle_new_user();
+-- INSERT INTO storage.buckets (id, name, public) 
+-- VALUES ('resume-images', 'resume-images', true)
+-- ON CONFLICT (id) DO NOTHING;
 
--- 6. STORAGE BUCKET for resume images
--- Run this separately in Supabase Storage section:
--- Create a bucket named "resume-images" (public)
+-- CREATE POLICY "Public Access" ON storage.objects
+--   FOR ALL USING (bucket_id = 'resume-images')
+--   WITH CHECK (bucket_id = 'resume-images');

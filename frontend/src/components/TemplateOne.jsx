@@ -11,6 +11,7 @@ import {
 import { formatYearMonth } from "../utils/helper";
 
 const DEFAULT_THEME = ["#ffffff", "#0d47a1", "#1e88e5", "#64b5f6", "#bbdefb"];
+const A4_WIDTH_PX = 794;
 
 const Title = ({ text, color }) => (
   <div className="relative w-fit mb-2 resume-section-title">
@@ -35,25 +36,24 @@ const TemplateOne = ({ resumeData = {}, colorPalette, containerWidth }) => {
   } = resumeData;
 
   const resumeRef = useRef(null);
-  const [baseWidth, setBaseWidth] = useState(800);
+  const [baseWidth, setBaseWidth] = useState(A4_WIDTH_PX);
   const [scale, setScale] = useState(1);
 
   useEffect(() => {
-    if (resumeRef.current && containerWidth > 0) {
-      const actualWidth = resumeRef.current.offsetWidth;
-      setBaseWidth(actualWidth);
-      setScale(containerWidth / actualWidth);
+    if (containerWidth > 0) {
+      setBaseWidth(A4_WIDTH_PX);
+      setScale(containerWidth / A4_WIDTH_PX);
     }
   }, [containerWidth]);
 
   return (
     <div
       ref={resumeRef}
-      className="p-6 bg-white font-sans text-gray-800"
+      className="resume-template p-6 bg-white font-sans text-gray-800"
       style={{
         transform: containerWidth > 0 ? `scale(${scale})` : undefined,
         transformOrigin: "top left",
-        width: containerWidth > 0 ? `${baseWidth}px` : undefined,
+        width: containerWidth > 0 ? `${baseWidth}px` : "100%",
       }}
     >
       {/* Header */}

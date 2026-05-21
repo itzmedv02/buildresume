@@ -1,4 +1,4 @@
-import { supabase } from '../config/db.js';
+import { supabase, supabaseAdmin } from '../config/db.js';
 import upload from '../middelwares/uploadMiddleware.js';
 
 export const uploadResumeImages = async (req, res) => {
@@ -14,7 +14,7 @@ export const uploadResumeImages = async (req, res) => {
       const resumeId = req.params.id;
 
       // Verify resume ownership
-      const { data: resume, error: fetchError } = await supabase
+      const { data: resume, error: fetchError } = await supabaseAdmin
         .from('resumes')
         .select('*')
         .eq('id', resumeId)
@@ -36,11 +36,11 @@ export const uploadResumeImages = async (req, res) => {
         if (resume.thumbnail_link) {
           const oldPath = resume.thumbnail_link.split('/').pop();
           if (oldPath) {
-            await supabase.storage.from('resume-images').remove([`thumbnails/${oldPath}`]);
+            await supabaseAdmin.storage.from('resume-images').remove([`thumbnails/${oldPath}`]);
           }
         }
 
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabaseAdmin.storage
           .from('resume-images')
           .upload(filePath, file.buffer, {
             contentType: file.mimetype,
@@ -49,7 +49,7 @@ export const uploadResumeImages = async (req, res) => {
 
         if (uploadError) throw uploadError;
 
-        const { data: urlData } = supabase.storage
+        const { data: urlData } = supabaseAdmin.storage
           .from('resume-images')
           .getPublicUrl(filePath);
 
@@ -65,11 +65,11 @@ export const uploadResumeImages = async (req, res) => {
         if (resume.profile_info?.profilePreviewUrl) {
           const oldPath = resume.profile_info.profilePreviewUrl.split('/').pop();
           if (oldPath) {
-            await supabase.storage.from('resume-images').remove([`profiles/${oldPath}`]);
+            await supabaseAdmin.storage.from('resume-images').remove([`profiles/${oldPath}`]);
           }
         }
 
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabaseAdmin.storage
           .from('resume-images')
           .upload(filePath, file.buffer, {
             contentType: file.mimetype,
@@ -78,7 +78,7 @@ export const uploadResumeImages = async (req, res) => {
 
         if (uploadError) throw uploadError;
 
-        const { data: urlData } = supabase.storage
+        const { data: urlData } = supabaseAdmin.storage
           .from('resume-images')
           .getPublicUrl(filePath);
 
@@ -90,7 +90,7 @@ export const uploadResumeImages = async (req, res) => {
 
       if (Object.keys(updateData).length > 0) {
         updateData.updated_at = new Date().toISOString();
-        const { error: updateError } = await supabase
+        const { error: updateError } = await supabaseAdmin
           .from('resumes')
           .update(updateData)
           .eq('id', resumeId);

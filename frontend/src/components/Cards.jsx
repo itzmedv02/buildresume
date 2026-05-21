@@ -1,8 +1,8 @@
-import { useContext, useState } from "react"
+import { useContext } from "react"
 import {useNavigate} from "react-router-dom"
-import { UserContext } from "../context/userContext"
+import { UserContext } from "../context/UserContext"
 import { cardStyles } from "../assets/dummystyle"
-import { Check, Clock, Edit, Trash2, Zap } from "lucide-react"
+import { Award, Check, Clock, Edit, Trash2, TrendingUp, Zap } from "lucide-react"
 
 // PROFILE  INFO CARDS
 export const ProfileInfoCard = () => {
@@ -50,8 +50,6 @@ export const ResumeSummaryCard = ({
   onDelete,
   completion = 85,
 }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
   // CREATE AT
   const formattedCreatedDate = createdAt
     ? new Date(createdAt).toLocaleDateString("en-US", {
@@ -109,8 +107,14 @@ export const ResumeSummaryCard = ({
     <div
       className={cardStyles.resumeCard}
       onClick={onSelect}
-      onMouseEnter={() => setIsHovered(true)} //MOUSE OR SWIPE  VIEW
-      onMouseLeave={() => setIsHovered(false)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if ((event.key === "Enter" || event.key === " ") && onSelect) {
+          event.preventDefault();
+          onSelect();
+        }
+      }}
     >
       {/* Completion indicator */}
       <div className={cardStyles.completionIndicator}>
@@ -149,29 +153,31 @@ export const ResumeSummaryCard = ({
         </div>
 
         {/* Hover overlay with action buttons */}
-        {isHovered && (
-          <div className={cardStyles.actionOverlay}>
-            <div className={cardStyles.actionButtonsContainer}>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (onSelect) onSelect();
-                }}
-                className={cardStyles.editButton}
-                title="Edit"
-              >
-                <Edit size={18} className={cardStyles.buttonIcon} />
-              </button>
-              <button
-                onClick={handleDeleteClick}
-                className={cardStyles.deleteButton}
-                title="Delete"
-              >
-                <Trash2 size={18} className={cardStyles.buttonIcon} />
-              </button>
-            </div>
+        <div className={cardStyles.actionOverlay}>
+          <div className={cardStyles.actionButtonsContainer}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onSelect) onSelect();
+              }}
+              className={cardStyles.editButton}
+              title="Edit"
+              aria-label={`Edit ${title}`}
+            >
+              <Edit size={18} className={cardStyles.buttonIcon} />
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteClick}
+              className={cardStyles.deleteButton}
+              title="Delete"
+              aria-label={`Delete ${title}`}
+            >
+              <Trash2 size={18} className={cardStyles.buttonIcon} />
+            </button>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Info area */}

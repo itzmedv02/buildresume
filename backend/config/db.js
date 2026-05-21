@@ -10,13 +10,13 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('Supabase credentials not found in .env file');
 }
 
-// Public client (respects RLS)
+// Public client (respects RLS - used for client-side operations)
 export const supabase = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
   supabaseAnonKey || 'placeholder-key'
 );
 
-// Admin client (bypasses RLS - for server-side only)
+// Admin client (bypasses RLS - used for server-side API operations)
 export const supabaseAdmin = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
   supabaseServiceKey || 'placeholder-key'
@@ -24,7 +24,7 @@ export const supabaseAdmin = createClient(
 
 export const connectDB = async () => {
   try {
-    const { data, error } = await supabase.from('profiles').select('count', { count: 'exact', head: true });
+    const { error } = await supabaseAdmin.from('profiles').select('id', { count: 'exact', head: true });
     if (error) throw error;
     console.log('Supabase connected successfully');
   } catch (error) {

@@ -165,14 +165,14 @@ export const dashboardStyles = {
 
 export const cardStyles = {
   // ProfileInfoCard styles
-  profileCard: "flex items-center gap-3 p-2 sm:p-3 bg-white backdrop-blur-xl border border-gray-200 rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.03]",
-  profileInitialsContainer: "w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-2xl flex items-center justify-center shadow-md",
+  profileCard: "interactive-lift flex items-center gap-3 p-2 sm:p-3 bg-white/90 backdrop-blur-xl border border-gray-200 rounded-2xl shadow-md hover:shadow-lg hover:border-violet-200",
+  profileInitialsContainer: "w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-2xl flex items-center justify-center shadow-md shadow-violet-200/60",
   profileInitialsText: "text-base sm:text-lg font-black text-white",
   profileName: "text-xs sm:text-sm font-bold text-gray-800",
-  logoutButton: "text-violet-600 text-[10px] sm:text-xs font-bold cursor-pointer hover:text-fuchsia-600 transition-colors",
+  logoutButton: "text-violet-600 text-[10px] sm:text-xs font-bold cursor-pointer hover:text-fuchsia-600 transition-colors underline-offset-4 hover:underline",
 
   // ResumeSummaryCard styles
-  resumeCard: "group relative h-[360px] sm:h-[380px] lg:h-[400px] flex flex-col bg-white border border-gray-200 rounded-3xl overflow-hidden cursor-pointer transition-all duration-500 hover:scale-[1.02] hover:shadow-xl hover:border-violet-300",
+  resumeCard: "group interactive-lift relative h-[360px] sm:h-[380px] lg:h-[400px] flex flex-col bg-white border border-gray-200 rounded-3xl overflow-hidden cursor-pointer hover:shadow-2xl hover:shadow-violet-200/30 hover:border-violet-300",
   cardBackground: "absolute inset-0 bg-gradient-to-br from-violet-100 via-transparent to-fuchsia-100 opacity-0 group-hover:opacity-100 transition-opacity duration-500",
   previewArea: "p-4 sm:p-6 flex-1 relative overflow-hidden",
   emptyPreview: "w-full h-[180px] sm:h-[200px] lg:h-[220px] flex flex-col items-center justify-center rounded-2xl",
@@ -184,10 +184,10 @@ export const cardStyles = {
   dateInfo: "flex items-center gap-2 text-xs text-gray-500",
 
   // Action buttons
-  actionOverlay: "absolute inset-4 sm:inset-6 bg-gradient-to-t from-white/80 via-white/20 to-transparent flex items-end justify-center p-6 opacity-0 group-hover:opacity-100 transition-all duration-300 rounded-2xl",
+  actionOverlay: "absolute inset-4 sm:inset-6 bg-gradient-to-t from-white/85 via-white/30 to-transparent flex items-end justify-center p-6 opacity-0 group-hover:opacity-100 transition-all duration-300 rounded-2xl pointer-events-none group-hover:pointer-events-auto",
   actionButtonsContainer: "flex gap-3",
-  editButton: "group/btn w-12 h-12 flex items-center justify-center bg-gradient-to-r from-violet-600 to-fuchsia-600 rounded-2xl shadow-md hover:scale-110 transition-all duration-300",
-  deleteButton: "group/btn w-12 h-12 flex items-center justify-center bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl shadow-md hover:scale-110 transition-all duration-300",
+  editButton: "button-press group/btn w-12 h-12 flex items-center justify-center bg-gradient-to-r from-violet-600 to-fuchsia-600 rounded-2xl shadow-md shadow-violet-200/60 hover:shadow-lg",
+  deleteButton: "button-press group/btn w-12 h-12 flex items-center justify-center bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl shadow-md shadow-red-200/60 hover:shadow-lg",
   buttonIcon: "text-white group-hover/btn:scale-110 transition-transform",
 
   // Progress and completion styles
@@ -296,7 +296,7 @@ export const additionalInfoStyles = {
   sectionHeading: "text-lg font-bold text-slate-800 mb-6 flex items-center gap-2",
   dotViolet: "w-2 h-2 bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full",
   dotOrange: "w-2 h-2 bg-gradient-to-r from-orange-500 to-red-500 rounded-full",
-  languageItem: "relative bg-white border border-violet-100 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all",
+  languageItem: "interactive-lift relative bg-white border border-violet-100 p-6 rounded-2xl shadow-sm hover:shadow-lg hover:border-violet-200",
   interestItem: "relative",
   addButtonLanguage: "bg-gradient-to-r from-violet-500 to-fuchsia-500",
   addButtonInterest: "bg-gradient-to-r from-orange-500 to-red-500",
@@ -306,7 +306,7 @@ export const additionalInfoStyles = {
 export const certificationInfoStyles = {
   container: "p-8 bg-gradient-to-br from-white to-emerald-50",
   heading: "text-2xl font-black text-slate-900 mb-8",
-  item: "relative bg-white border border-emerald-100 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all",
+  item: "interactive-lift relative bg-white border border-emerald-100 p-6 rounded-2xl shadow-sm hover:shadow-lg hover:border-emerald-200",
   addButton: "bg-gradient-to-r from-emerald-500 to-teal-500",
 };
 
@@ -320,7 +320,7 @@ export const contactInfoStyles = {
 export const educationDetailsStyles = {
   container: "p-8 bg-gradient-to-br from-white to-indigo-50",
   heading: "text-2xl font-black text-slate-900 mb-8",
-  item: "relative bg-white border border-indigo-100 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all",
+  item: "interactive-lift relative bg-white border border-indigo-100 p-6 rounded-2xl shadow-sm hover:shadow-lg hover:border-indigo-200",
   addButton: "bg-gradient-to-r from-indigo-500 to-purple-500",
 };
 
@@ -335,7 +335,7 @@ export const profileInfoStyles = {
 export const projectDetailStyles = {
   container: "p-8 bg-gradient-to-br from-white to-cyan-50",
   heading: "text-2xl font-black text-slate-900 mb-8",
-  item: "relative bg-white border border-cyan-100 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all",
+  item: "interactive-lift relative bg-white border border-cyan-100 p-6 rounded-2xl shadow-sm hover:shadow-lg hover:border-cyan-200",
   textarea: "w-full p-4 bg-white border border-cyan-200 rounded-xl focus:border-cyan-400 focus:ring-4 focus:ring-cyan-50 transition-all outline-none resize-none",
   addButton: "bg-gradient-to-r from-cyan-500 to-blue-500",
 };
@@ -344,7 +344,7 @@ export const projectDetailStyles = {
 export const skillsInfoStyles = {
   container: "p-8 bg-gradient-to-br from-white to-amber-50",
   heading: "text-2xl font-black text-slate-900 mb-8",
-  item: "relative bg-white border border-amber-100 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all",
+  item: "interactive-lift relative bg-white border border-amber-100 p-6 rounded-2xl shadow-sm hover:shadow-lg hover:border-amber-200",
   addButton: "bg-gradient-to-r from-amber-500 to-orange-500",
 };
 
@@ -352,17 +352,17 @@ export const skillsInfoStyles = {
 export const workExperienceStyles = {
   container: "p-8 bg-gradient-to-br from-white to-green-50",
   heading: "text-2xl font-black text-slate-900 mb-8",
-  item: "relative bg-white border border-green-100 p-6 rounded-2xl shadow-sm hover:shadow-lg transition-all",
+  item: "interactive-lift relative bg-white border border-green-100 p-6 rounded-2xl shadow-sm hover:shadow-lg hover:border-green-200",
   textarea: "w-full p-4 bg-white border border-green-200 rounded-xl focus:border-green-400 focus:ring-4 focus:ring-green-50 transition-all outline-none resize-none",
   addButton: "bg-gradient-to-r from-green-500 to-emerald-500",
 };
 
 export const containerStyles = {
   main: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6",
-  header: "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gradient-to-r from-white to-violet-50 border border-violet-100 rounded-2xl py-4 px-6 mb-6 shadow-sm",
+  header: "glass-panel flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gradient-to-r from-white to-violet-50 border border-violet-100 rounded-2xl py-4 px-6 mb-6 shadow-sm",
   grid: "grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8",
-  formContainer: "bg-white border border-violet-100 rounded-2xl overflow-hidden shadow-sm",
-  previewContainer: "bg-white border border-violet-100 rounded-2xl overflow-hidden shadow-sm p-4",
+  formContainer: "bg-white border border-violet-100 rounded-2xl overflow-hidden shadow-sm shadow-violet-100/30",
+  previewContainer: "bg-white border border-violet-100 rounded-2xl overflow-hidden shadow-sm shadow-violet-100/30 p-4",
   previewInner: "w-full max-w-[800px] mx-auto",
   modalContent: "w-[90vw] h-[80vh]",
   pdfPreview: "w-full p-4 flex justify-center",
@@ -370,13 +370,13 @@ export const containerStyles = {
 };
 
 export const buttonStyles = {
-  theme: "flex items-center gap-2 px-3 sm:px-4 py-2 bg-violet-100 text-violet-700 font-bold rounded-xl hover:bg-violet-200 transition-all",
-  delete: "flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-100 text-red-700 font-bold rounded-xl hover:bg-red-200 transition-all",
-  download: "flex items-center gap-2 px-3 sm:px-4 py-2 bg-emerald-100 text-emerald-700 font-bold rounded-xl hover:bg-emerald-200 transition-all",
-  back: "flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all text-sm",
-  save: "flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-blue-100 text-blue-700 font-bold rounded-xl hover:bg-blue-200 transition-all text-sm",
-  next: "flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-bold rounded-xl hover:scale-105 transition-all shadow-lg text-sm",
-  modalAction: "flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-bold rounded-xl hover:scale-105 transition-all shadow-lg text-sm"
+  theme: "button-press flex items-center gap-2 px-3 sm:px-4 py-2 bg-violet-100 text-violet-700 font-bold rounded-xl hover:bg-violet-200 hover:shadow-md hover:shadow-violet-100",
+  delete: "button-press flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-100 text-red-700 font-bold rounded-xl hover:bg-red-200 hover:shadow-md hover:shadow-red-100",
+  download: "button-press flex items-center gap-2 px-3 sm:px-4 py-2 bg-emerald-100 text-emerald-700 font-bold rounded-xl hover:bg-emerald-200 hover:shadow-md hover:shadow-emerald-100",
+  back: "button-press flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 text-sm",
+  save: "button-press flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-blue-100 text-blue-700 font-bold rounded-xl hover:bg-blue-200 text-sm",
+  next: "button-press shine-surface flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-bold rounded-xl shadow-lg shadow-violet-200/60 text-sm",
+  modalAction: "button-press shine-surface flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-bold rounded-xl shadow-lg shadow-violet-200/60 text-sm"
 };
 
 export const statusStyles = {
@@ -394,7 +394,7 @@ export const inputStyles = {
   label: "block text-sm font-bold text-gray-800 mb-3 group-focus-within:text-violet-600 transition-colors",
   inputContainer: focused => `relative flex items-center bg-gray-50 border-2 px-4 py-3 rounded-xl transition-all duration-300 ${focused
     ? 'border-violet-500 ring-4 ring-violet-500/20 shadow-lg shadow-violet-500/10'
-    : 'border-gray-300 hover:border-gray-400'}`,
+    : 'border-gray-300 hover:border-violet-200 hover:bg-white'}`,
   inputField: "w-full bg-transparent outline-none text-gray-800 placeholder-gray-500 font-medium",
   toggleButton: "text-gray-500 hover:text-violet-600 transition-colors p-1 rounded-lg hover:bg-gray-100",
 };
@@ -421,13 +421,13 @@ export const titleInputStyles = {
 };
 
 export const modalStyles = {
-  overlay: "fixed inset-0 flex items-center justify-center w-full h-full bg-black/60 backdrop-blur-sm z-50",
-  container: "relative flex flex-col bg-white/95 backdrop-blur-xl shadow-2xl rounded-3xl overflow-hidden border border-violet-100 max-w-[95vw] max-h-[95vh]",
+  overlay: "fixed inset-0 flex items-center justify-center w-full h-full bg-black/60 backdrop-blur-sm z-50 animate-overlay-fade p-3 sm:p-4",
+  container: "animate-soft-pop relative flex flex-col bg-white/95 backdrop-blur-xl shadow-2xl shadow-violet-950/20 rounded-3xl overflow-hidden border border-violet-100 max-w-[95vw] max-h-[95vh]",
   header: "flex items-center justify-between p-6 border-b border-violet-100 bg-gradient-to-r from-white to-violet-50",
   title: "text-xl font-black text-slate-900",
-  actionButton: "flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-bold rounded-xl hover:scale-105 transition-all shadow-lg mr-12",
-  closeButton: "absolute top-4 right-4 w-10 h-10 flex items-center justify-center bg-white/80 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-xl transition-all shadow-lg hover:scale-110 z-10",
-  body: "flex-1 overflow-y-auto"
+  actionButton: "button-press shine-surface flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-bold rounded-xl shadow-lg shadow-violet-200/60 mr-12",
+  closeButton: "button-press absolute top-4 right-4 w-10 h-10 flex items-center justify-center bg-white/80 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-xl shadow-lg z-10",
+  body: "flex-1 overflow-y-auto custom-scrollbar"
 };
 
 export const infoStyles = {
@@ -486,6 +486,3 @@ export const infoStyles = {
   workDuration: color => `text-sm font-bold italic`,
   workDesc: "text-sm text-gray-600 font-medium leading-relaxed"
 };
-
-
-

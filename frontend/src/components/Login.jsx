@@ -1,6 +1,6 @@
 
 import React, { useContext, useState } from 'react'
-import { UserContext } from '../context/userContext';
+import { UserContext } from '../context/UserContext';
 import { useNavigate } from 'react-router-dom';
 import { authStyles as styles } from '../assets/dummystyle';
 import Input from './Inputs';
@@ -56,12 +56,12 @@ const Login = ({setCurrentPage}) => {
          <Input value={email} onChange={({target}) => setEmail(target.value)}
       label='Email'
       placeholder='abc@gmail.com'
-      text='email' />
+      type='email' />
 
       <Input value={password} onChange={({target}) => setPassword(target.value)}
       label='Password'
       placeholder='Min 8 characters'
-      text='password' />
+      type='password' />
 
 
        {error && <div className={styles.errorMessage}>{error}</div>}
