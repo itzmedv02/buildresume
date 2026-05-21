@@ -475,7 +475,7 @@ const LandingPage = () => {
           <p className={landingPageStyles.footerText}>
             Built with <span className={landingPageStyles.footerHeart}>❤️</span> by{' '}
             <span className="font-semibold text-violet-600">
-              Devansh Verma, Jatin Saini, Anant Sharma, Krishna Yadav
+              Devansh Verma, Jatin Saini, Vasu Soni, Krishna Yadav
             </span>
           </p>
         </div>

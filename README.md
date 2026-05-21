@@ -6,7 +6,7 @@ A full-stack web application that allows users to create, customize, and downloa
 
 - **Devansh Verma**
 - **Jatin Saini**
-- **Anant Sharma**
+- **Vasu Soni**
 - **Krishna Yadav**
 
 ## Tech Stack

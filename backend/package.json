@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "BuildResume API - Supabase backend for resume builder",
   "license": "ISC",
-  "author": "Devansh Verma, Jatin Saini, Anant Sharma, Krishna Yadav",
+  "author": "Devansh Verma, Jatin Saini, Vasu Soni, Krishna Yadav",
   "type": "module",
   "main": "server.js",
   "scripts": {
